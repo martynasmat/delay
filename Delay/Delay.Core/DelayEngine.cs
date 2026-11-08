@@ -92,10 +92,10 @@
         }
 
         public void ProcessBlock(
-            float[] leftInput,
-            float[] rightInput,
-            float[] leftOutput,
-            float[] rightOutput)
+            ReadOnlySpan<float> leftInput,
+            ReadOnlySpan<float> rightInput,
+            Span<float> leftOutput,
+            Span<float> rightOutput)
         {
             if (leftInput.Length != rightInput.Length ||
                 leftInput.Length != leftOutput.Length ||
