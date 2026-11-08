@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Delay.Core\Delay.Core.csproj" />
+	<PackageReference Include="NPlug" Version="0.5.0.380" />
   </ItemGroup>
 
 </Project>
