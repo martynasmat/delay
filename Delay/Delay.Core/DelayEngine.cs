@@ -20,11 +20,11 @@
                 throw new ArgumentOutOfRangeException(nameof(sampleRate));
             }
 
-            if (mix < 0f || mix > 1f) {
+            if (mix < 0f || mix > 1f || float.IsNaN(mix)) {
                 throw new ArgumentOutOfRangeException(nameof(mix));
             }
 
-            if (feedback < 0f || feedback > 0.95f)
+            if (feedback < 0f || feedback > 0.95f || float.IsNaN(feedback))
             {
                 throw new ArgumentOutOfRangeException(nameof(feedback));
             }
@@ -43,6 +43,36 @@
             _feedback = feedback;
         }
 
+        public float Mix
+        {
+            get { return _mix; }
+
+            set
+            {
+                if (value < 0f || value > 1f || float.IsNaN(value))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(value));
+                }
+
+                _mix = value;
+            }
+        }
+
+        public float Feedback
+        {
+            get { return _feedback; }
+
+            set
+            {
+                if (value < 0f || value > 0.95f || float.IsNaN(value))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(value));
+                }
+
+                _feedback = value;
+            }
+        }
+
         public (float Left, float Right) ProcessSample(float inputLeft, float inputRight)
         { 
             float outputLeft = (_leftBuffer[_pos] * _mix) + inputLeft * (1 - _mix);
@@ -59,6 +89,27 @@
             }
 
             return (outputLeft, outputRight);
+        }
+
+        public void ProcessBlock(
+            float[] leftInput,
+            float[] rightInput,
+            float[] leftOutput,
+            float[] rightOutput)
+        {
+            if (leftInput.Length != rightInput.Length ||
+                leftInput.Length != leftOutput.Length ||
+                leftInput.Length != rightOutput.Length)
+            {
+                throw new ArgumentException("Array length not equal");
+            }
+
+            for (int i = 0; i < leftInput.Length; i++)
+            {
+                var processOutput = ProcessSample(leftInput[i], rightInput[i]);
+                leftOutput[i] = processOutput.Left;
+                rightOutput[i] = processOutput.Right; 
+            }
         }
     }
 }
