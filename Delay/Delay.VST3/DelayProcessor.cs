@@ -17,8 +17,8 @@ namespace Delay.VST3
                 uint.MaxValue,
                 AudioProcessContextRequirementFlags.None)
         {
-            Model.Mix.Value = 0.5;
-            Model.Feedback.Value = 0.5;
+            Model.Mix.Value = 50;
+            Model.Feedback.Value = 50;
             Model.DelayMs.Value = 350;
         }
 
@@ -41,8 +41,8 @@ namespace Delay.VST3
                 _engine = new DelayEngine(
                     (int)ProcessSetupData.SampleRate,
                     (int)Math.Round(Model.DelayMs.Value),
-                    (float)Model.Mix.Value,
-                    (float)Model.Feedback.Value);
+                    (float)(Model.Mix.Value / 100),
+                    (float)(Model.Feedback.Value / 100));
             } else
             {
                 _engine = null;
@@ -67,8 +67,8 @@ namespace Delay.VST3
                 return;
             }
 
-            _engine.Mix = (float)Model.Mix.Value;
-            _engine.Feedback = (float)Model.Feedback.Value;
+            _engine.Mix = (float)(Model.Mix.Value / 100);
+            _engine.Feedback = (float)(Model.Feedback.Value / 100);
             _engine.DelayMs = (int)Math.Round(Model.DelayMs.Value);
             var leftInput = data.Input[0].GetChannelSpanAsFloat32(ProcessSetupData, data, 0);
             var rightInput = data.Input[0].GetChannelSpanAsFloat32(ProcessSetupData, data, 1);

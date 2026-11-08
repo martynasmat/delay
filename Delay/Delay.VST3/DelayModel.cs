@@ -13,25 +13,30 @@ namespace Delay.VST3
             AddByPassParameter();
             Mix = AddParameter(new AudioRangeParameter(
                 "Mix",
+                units: "%",
                 id: 1001,
-                minValue: 0.0,
-                maxValue: 1.0,
-                defaultPlainValue: 0.5
+                minValue: 0,
+                maxValue: 100,
+                defaultPlainValue: 50,
+                stepCount: 100
                 ));
             Feedback = AddParameter(new AudioRangeParameter(
                 "Feedback",
+                units: "%",
                 id: 1002,
-                minValue: 0.0,
-                maxValue: 0.95,
-                defaultPlainValue: 0.5
+                minValue: 0,
+                maxValue: 95,
+                defaultPlainValue: 50,
+                stepCount: 95
                 ));
             DelayMs = AddParameter(new AudioRangeParameter(
                 "Delay",
                 units: "ms",
                 id: 1003,
-                minValue: 1.0,
+                minValue: 1,
                 maxValue: DelayEngine.MaxDelayMs,
-                defaultPlainValue: 350
+                defaultPlainValue: 350,
+                stepCount: DelayEngine.MaxDelayMs - 1
                 ));
         }
     }
