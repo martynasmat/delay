@@ -17,6 +17,9 @@ namespace Delay.VST3
                 uint.MaxValue,
                 AudioProcessContextRequirementFlags.None)
         {
+            Model.Mix.Value = 0.5;
+            Model.Feedback.Value = 0.5;
+            Model.DelayMs.Value = 350;
         }
 
         public override Guid ControllerClassId
@@ -37,7 +40,7 @@ namespace Delay.VST3
             {
                 _engine = new DelayEngine(
                     (int)ProcessSetupData.SampleRate,
-                    350,
+                    (int)Math.Round(Model.DelayMs.Value),
                     (float)Model.Mix.Value,
                     (float)Model.Feedback.Value);
             } else
@@ -66,6 +69,7 @@ namespace Delay.VST3
 
             _engine.Mix = (float)Model.Mix.Value;
             _engine.Feedback = (float)Model.Feedback.Value;
+            _engine.DelayMs = (int)Math.Round(Model.DelayMs.Value);
             var leftInput = data.Input[0].GetChannelSpanAsFloat32(ProcessSetupData, data, 0);
             var rightInput = data.Input[0].GetChannelSpanAsFloat32(ProcessSetupData, data, 1);
             var leftOutput = data.Output[0].GetChannelSpanAsFloat32(ProcessSetupData, data, 0);

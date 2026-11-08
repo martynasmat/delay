@@ -7,6 +7,10 @@
         private int _pos;
         private float _mix;
         private float _feedback;
+        public const int MaxDelayMs = 2000;
+        private readonly int _sampleRate;
+        private int _delayMs;
+        private int _delaySamples;
 
         public DelayEngine(int sampleRate, int delayMs, float mix, float feedback)
         {
@@ -29,20 +33,37 @@
                 throw new ArgumentOutOfRangeException(nameof(feedback));
             }
 
-            int bufferLength = sampleRate * delayMs / 1000;
 
+            int bufferLength = sampleRate * MaxDelayMs / 1000 + 1;
             if (bufferLength < 1)
             {
                 throw new ArgumentOutOfRangeException(nameof(bufferLength));
             }
-
             _leftBuffer = new float[bufferLength];
             _rightBuffer = new float[bufferLength];
             _pos = 0;
             _mix = mix;
             _feedback = feedback;
+            _sampleRate = sampleRate;
+            DelayMs = delayMs;
+
         }
 
+        public int DelayMs
+        {
+            get { return _delayMs; }
+
+            set
+            {
+                if (value < 1 || value > MaxDelayMs)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(value));
+                }
+
+                _delayMs = value;
+                _delaySamples = Math.Max(1, (int)(_sampleRate * value / 1000));
+            }
+        }
         public float Mix
         {
             get { return _mix; }
@@ -74,12 +95,18 @@
         }
 
         public (float Left, float Right) ProcessSample(float inputLeft, float inputRight)
-        { 
-            float outputLeft = (_leftBuffer[_pos] * _mix) + inputLeft * (1 - _mix);
-            float outputRight = (_rightBuffer[_pos] * _mix) + inputRight * (1 - _mix);
+        {
+            int readPos = _pos - _delaySamples;
+            if (readPos < 0)
+            {
+                readPos += _leftBuffer.Length;
+            }
 
-            _leftBuffer[_pos] = inputLeft + (_leftBuffer[_pos] * _feedback);
-            _rightBuffer[_pos] = inputRight + (_rightBuffer[_pos] * _feedback);
+            float outputLeft = (_leftBuffer[readPos] * _mix) + inputLeft * (1 - _mix);
+            float outputRight = (_rightBuffer[readPos] * _mix) + inputRight * (1 - _mix);
+
+            _leftBuffer[_pos] = inputLeft + (_leftBuffer[readPos] * _feedback);
+            _rightBuffer[_pos] = inputRight + (_rightBuffer[readPos] * _feedback);
 
             _pos++;
 

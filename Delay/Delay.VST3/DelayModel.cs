@@ -1,4 +1,5 @@
-﻿using NPlug;
+﻿using Delay.Core;
+using NPlug;
 using System.Security.Cryptography.X509Certificates;
 
 namespace Delay.VST3
@@ -7,6 +8,7 @@ namespace Delay.VST3
     {
         public AudioRangeParameter Mix { get; }
         public AudioRangeParameter Feedback { get; }
+        public AudioRangeParameter DelayMs { get; }
         public DelayModel() : base("Delay"){
             AddByPassParameter();
             Mix = AddParameter(new AudioRangeParameter(
@@ -22,6 +24,14 @@ namespace Delay.VST3
                 minValue: 0.0,
                 maxValue: 0.95,
                 defaultPlainValue: 0.5
+                ));
+            DelayMs = AddParameter(new AudioRangeParameter(
+                "Delay",
+                units: "ms",
+                id: 1003,
+                minValue: 1.0,
+                maxValue: DelayEngine.MaxDelayMs,
+                defaultPlainValue: 350
                 ));
         }
     }
