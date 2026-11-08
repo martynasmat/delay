@@ -1,12 +1,28 @@
 ﻿using NPlug;
+using System.Security.Cryptography.X509Certificates;
 
 namespace Delay.VST3
 {
     public class DelayModel : AudioProcessorModel
     {
-        public DelayModel() : base("Delay")
-        {
+        public AudioRangeParameter Mix { get; }
+        public AudioRangeParameter Feedback { get; }
+        public DelayModel() : base("Delay"){
             AddByPassParameter();
+            Mix = AddParameter(new AudioRangeParameter(
+                "Mix",
+                id: 1001,
+                minValue: 0.0,
+                maxValue: 1.0,
+                defaultPlainValue: 0.5
+                ));
+            Feedback = AddParameter(new AudioRangeParameter(
+                "Feedback",
+                id: 1002,
+                minValue: 0.0,
+                maxValue: 0.95,
+                defaultPlainValue: 0.5
+                ));
         }
     }
 }
