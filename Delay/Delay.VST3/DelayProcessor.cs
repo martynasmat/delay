@@ -58,12 +58,6 @@ namespace Delay.VST3
 
             if (_engine is null || data.Input.BusCount == 0 || data.Input[0].ChannelCount != 2 || data.Output[0].ChannelCount != 2)
             {
-                for (int channel = 0; channel < data.Output[0].ChannelCount; channel++)
-                {
-                    data.Output[0].GetChannelSpanAsFloat32(ProcessSetupData, data, channel).Clear();
-                    data.Output[0].SetChannelSilence(channel, true);
-                }
-
                 return;
             }
 

@@ -1,4 +1,5 @@
 ﻿using Delay.Core;
+using Delay.Core.Presets;
 
 var engine = new DelayEngine(1000, 3, 0.5f, 0.5f);
 
@@ -16,3 +17,23 @@ for (int i = 0; i < leftOutput.Length; i++)
 {
     Console.WriteLine((leftOutput[i], rightOutput[i]));
 }
+
+
+var manager = new PresetManager();
+
+var preset = new DelayPreset
+{
+    Name = "Vocal Echo",
+    DelayMs = 450,
+    Feedback = 35,
+    Mix = 25
+};
+
+manager.Save(preset);
+
+var loadedPreset = manager.Load("Vocal Echo");
+
+Console.WriteLine(loadedPreset.Name);
+Console.WriteLine(loadedPreset.DelayMs);
+Console.WriteLine(loadedPreset.Feedback);
+Console.WriteLine(loadedPreset.Mix);

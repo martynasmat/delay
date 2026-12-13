@@ -31,7 +31,7 @@ namespace Delay.VST3
             Color.FromRgb(0xA7B0C0);
 
         public static readonly TextStyle TitleText =
-            new TextStyle("Segoe UI", 24, FontWeight.Bold);
+            new TextStyle("Arial", 24, FontWeight.Bold);
 
         public static readonly Theme Current = CreateTheme();
 
@@ -51,7 +51,7 @@ namespace Delay.VST3
             };
 
             var typography = new Typography(
-                Family: "Segoe UI",
+                Family: "Arial",
                 SmallSize: 11,
                 NormalSize: 13,
                 LargeSize: 16,
