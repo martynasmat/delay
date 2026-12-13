@@ -1,0 +1,7 @@
+{
+  "Name": "Slapback",
+  "Version": 1,
+  "DelayMs": 90,
+  "Feedback": 10,
+  "Mix": 25
+}

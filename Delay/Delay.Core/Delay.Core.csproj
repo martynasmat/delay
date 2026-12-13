@@ -6,4 +6,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Folder Include="Presets\FactoryPresets\" />
+    <EmbeddedResource Include="Presets\FactoryPresets\*.json" />
+  </ItemGroup>
+
 </Project>

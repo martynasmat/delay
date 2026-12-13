@@ -1,6 +1,8 @@
-﻿using PluginUI;
+﻿using Delay.Core.Presets;
+using PluginUI;
 using PluginUI.NPlug;
 using System.Runtime.Versioning;
+using TerraFX.Interop.Windows;
 
 namespace Delay.VST3
 {
@@ -19,7 +21,7 @@ namespace Delay.VST3
             var panel = new Canvas();
 
             var title = new Label("mDelay");
-            title.SetBounds(40, 16, 200, 28);
+
             title.TextStyle = MDelayTheme.TitleText;
             title.Foreground = MDelayTheme.AccentColor;
 
@@ -54,10 +56,112 @@ namespace Delay.VST3
                 var bypassButton = new ToggleButton("BYPASS");
                 bypassButton.Parameter = Parameters[bypassParameter];
                 bypassButton.ShowLed = true;
-                bypassButton.SetBounds(340, 16, 100, 38);
+                bypassButton.SetBounds(375, 16, 85, 28);
 
                 panel.Add(bypassButton);
             }
+
+            var manager = new PresetManager();
+
+            var presetMenu = new MenuButton
+            {
+                Text = "Presets",
+                Look = MenuButtonStyle.TextWithChevron
+            };
+
+            var status = new Label("");
+
+            void RunPresetAction(Action action)
+            {
+                try
+                {
+                    action();
+                }
+                catch (Exception ex) when (
+                    ex is IOException
+                    or UnauthorizedAccessException
+                    or ArgumentException
+                    or System.Text.Json.JsonException
+                    or InvalidDataException)
+                {
+                    status.Text = ex.Message;
+                }
+            }
+
+            void RefreshMenu()
+            {
+                var items = new List<MenuItem>();
+
+                void AddPreset(string name, bool factory)
+                {
+                    string group = factory ? "Factory" : "User";
+
+                    items.Add(new MenuItem($"{group} - {name}", () =>
+                    {
+                        RunPresetAction(() =>
+                        {
+                            var preset = factory
+                                ? manager.LoadFactoryPreset(name)
+                                : manager.Load(name);
+
+                            _controller.ApplyPreset(preset, Parameters);
+
+                            presetMenu.Text = name;
+                            status.Text = $"Loaded {name}";
+                        });
+                    }));
+                }
+
+                foreach (string name in manager.GetFactoryPresetNames())
+                {
+                    AddPreset(name, true);
+                }
+
+                foreach (string name in manager.GetPresetNames())
+                {
+                    AddPreset(name, false);
+                }
+
+                presetMenu.Items = items.ToArray();
+            }
+
+            var saveButton = new Button("Save As", () =>
+            {
+                RunPresetAction(() =>
+                {
+                    string? path = FileDialogs.SaveFile(
+                        Host,
+                        "Save MDelay preset",
+                        new[] { new FileFilter("MDelay presets", "*.json") },
+                        defaultFileName: "My Preset.json",
+                        defaultExtension: "json",
+                        initialFolder: manager.PresetDirectory
+                    );
+
+                    if (path == null)
+                    {
+                        return;
+                    }
+
+                    string name = Path.GetFileNameWithoutExtension(path);
+
+                    manager.SaveAs(_controller.CapturePreset(name), path);
+
+                    RefreshMenu();
+
+                    presetMenu.Text = name;
+                    status.Text = $"Saved {name}";
+                });
+            });
+
+            title.SetBounds(20, 16, 100, 28);
+            presetMenu.SetBounds(125, 16, 145, 28);
+            saveButton.SetBounds(280, 16, 85, 28);
+            status.SetBounds(40, 196, 400, 22);
+
+            panel.Add(presetMenu, saveButton, status);
+
+            RunPresetAction(RefreshMenu);
 
             return panel;
         }

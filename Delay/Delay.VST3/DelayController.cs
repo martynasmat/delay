@@ -1,6 +1,8 @@
 ﻿using NPlug;
 using PluginUI.NPlug;
 using System.Runtime.Versioning;
+using Delay.Core.Presets;
+using PluginUI;
 
 namespace Delay.VST3
 {
@@ -16,10 +18,42 @@ namespace Delay.VST3
             Model.DelayMs.Value = 350;
         }
 
+        public DelayPreset CapturePreset(string name)
+        {
+            var preset = new DelayPreset
+            {
+                Name = name,
+                DelayMs = (int)Model.DelayMs.Value,
+                Feedback = (int)Model.Feedback.Value,
+                Mix = (int)Model.Mix.Value
+            };
+
+            PresetValidator.Validate(preset);
+
+            return preset;
+        }
+
         [SupportedOSPlatform("windows10.0.17763")]
         protected override PluginEditorView CreateEditor()
         {
             return new DelayEditor(this);
+        }
+
+        [SupportedOSPlatform("windows10.0.17763")]
+        public void ApplyPreset(
+            DelayPreset preset,
+            NPlugParameterSet parameters)
+        {
+            PresetValidator.Validate(preset);
+
+            parameters[Model.DelayMs].SetValue(
+                Model.DelayMs.ToNormalized(preset.DelayMs));
+
+            parameters[Model.Feedback].SetValue(
+                Model.Feedback.ToNormalized(preset.Feedback));
+
+            parameters[Model.Mix].SetValue(
+                Model.Mix.ToNormalized(preset.Mix));
         }
 
     }

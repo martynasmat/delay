@@ -37,3 +37,36 @@ Console.WriteLine(loadedPreset.Name);
 Console.WriteLine(loadedPreset.DelayMs);
 Console.WriteLine(loadedPreset.Feedback);
 Console.WriteLine(loadedPreset.Mix);
+
+Console.WriteLine(manager.Exists(loadedPreset.Name));
+
+manager.Rename(loadedPreset.Name, "New name");
+
+loadedPreset = manager.Load("New name");
+
+Console.WriteLine(loadedPreset.Name);
+
+var presets = manager.GetPresetNames();
+
+foreach (string name in presets)
+{
+    Console.WriteLine(name);
+}
+
+manager.Delete(loadedPreset.Name);
+
+Console.WriteLine(manager.Exists(loadedPreset.Name));
+
+
+Console.WriteLine("Factory presets:");
+
+foreach (string name in manager.GetFactoryPresetNames())
+{
+    DelayPreset factoryPreset = manager.LoadFactoryPreset(name);
+
+    Console.WriteLine(factoryPreset.Name);
+    Console.WriteLine($"Delay: {factoryPreset.DelayMs} ms");
+    Console.WriteLine($"Feedback: {factoryPreset.Feedback}%");
+    Console.WriteLine($"Mix: {factoryPreset.Mix}%");
+    Console.WriteLine();
+}
