@@ -97,3 +97,18 @@ for (int i = 0; i < 10; i++)
 
     Console.WriteLine($"{i}: {output}");
 }
+
+var preDelay = new PreDelay(5);
+
+preDelay.DelaySamples = 3;
+
+Console.WriteLine("Pre-delay test:");
+
+for (int i = 0; i < 10; i++)
+{
+    float input = i == 0 ? 1f : 0f;
+
+    float output = preDelay.ProcessSample(input);
+
+    Console.WriteLine($"{i}: {output}");
+}
