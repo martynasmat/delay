@@ -7,7 +7,7 @@ namespace Delay.VST3
     public static class MDelayTheme
     {
         public const int EditorWidth = 600;
-        public const int EditorHeight = 280;
+        public const int EditorHeight = 368;
         public static readonly Color ReverbColor =
             Color.FromRgb(0x71D8C0);
         public static readonly Color BackgroundColor =

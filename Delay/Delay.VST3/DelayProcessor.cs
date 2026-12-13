@@ -1,23 +1,27 @@
 ﻿using Delay.Core;
 using NPlug;
 using Delay.Core.Reverb;
+using PluginUI.NPlug;
+using PluginUI.Dsp;
 
 namespace Delay.VST3
 {
-    public class DelayProcessor : AudioProcessor<DelayModel>
+    public class DelayProcessor : PluginUIProcessor<DelayModel>,
+    IAudioProcessor
     {
         private DelayEngine? _engine;
         private ReverbEngine? _reverb;
+        uint IAudioProcessor.TailSamples => uint.MaxValue;
+        private readonly AudioRingBuffer _scope = new(131072);
+        protected override object CreateSharedState()
+        {
+            return _scope;
+        }
 
         public static readonly Guid ClassId =
             new Guid("83b63a9d-d353-496a-b63b-aac72c7da854");
 
-        public DelayProcessor()
-            : base(
-                AudioSampleSizeSupport.Float32,
-                0,
-                uint.MaxValue,
-                AudioProcessContextRequirementFlags.None)
+        public DelayProcessor(): base(AudioSampleSizeSupport.Float32)
         {
             Model.Mix.Value = 50;
             Model.Feedback.Value = 50;
@@ -98,7 +102,7 @@ namespace Delay.VST3
                 rightOutput[i] = rightOutput[i] * (1f - reverbMix)
                                + wet.Right * reverbMix;
             }
-
+            _scope.WriteMono(leftOutput, rightOutput);
             return;
         }
     }

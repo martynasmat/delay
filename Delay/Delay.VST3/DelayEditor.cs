@@ -3,6 +3,7 @@ using PluginUI;
 using PluginUI.NPlug;
 using System.Runtime.Versioning;
 using TerraFX.Interop.Windows;
+using PluginUI.Dsp;
 
 namespace Delay.VST3
 {
@@ -10,6 +11,13 @@ namespace Delay.VST3
     public class DelayEditor : PluginEditorView
     {
         private readonly DelayController _controller;
+        private readonly Oscilloscope _scope = new()
+        {
+            WindowSamples = 65536,
+            Trigger = false,
+            ShowGrid = true,
+            TraceColor = MDelayTheme.ReverbColor
+        };
 
         public DelayEditor(DelayController controller): base(controller, new Size(
             MDelayTheme.EditorWidth,
@@ -147,26 +155,66 @@ namespace Delay.VST3
                 }
             }
 
+            var entries = new List<(string Name, bool Factory)>();
+
+            int currentIndex = -1;
+
+            void SelectPreset(int index)
+            {
+                var entry = entries[index];
+
+                var preset = entry.Factory
+                    ? manager.LoadFactoryPreset(entry.Name)
+                    : manager.Load(entry.Name);
+
+                _controller.ApplyPreset(preset, Parameters);
+
+                currentIndex = index;
+
+                presetMenu.Text = entry.Name;
+            }
+
+            void Navigate(int direction)
+            {
+                if (entries.Count == 0)
+                {
+                    return;
+                }
+
+                int index;
+
+                if (currentIndex < 0)
+                {
+                    index = direction > 0 ? 0 : entries.Count - 1;
+                }
+                else
+                {
+                    index = (currentIndex + direction + entries.Count)
+                            % entries.Count;
+                }
+
+                SelectPreset(index);
+            }
+
             void RefreshMenu()
             {
+                currentIndex = -1;
+
+                entries.Clear();
+
                 var items = new List<MenuItem>();
 
                 void AddPreset(string name, bool factory)
                 {
+                    int index = entries.Count;
+
+                    entries.Add((name, factory));
+
                     string group = factory ? "Factory" : "User";
 
                     items.Add(new MenuItem($"{group} - {name}", () =>
                     {
-                        RunPresetAction(() =>
-                        {
-                            var preset = factory
-                                ? manager.LoadFactoryPreset(name)
-                                : manager.Load(name);
-
-                            _controller.ApplyPreset(preset, Parameters);
-
-                            presetMenu.Text = name;
-                        });
+                        RunPresetAction(() => SelectPreset(index));
                     }));
                 }
 
@@ -182,6 +230,21 @@ namespace Delay.VST3
 
                 presetMenu.Items = items.ToArray();
             }
+
+            var previous = new Button("<", () =>
+            {
+                RunPresetAction(() => Navigate(-1));
+            });
+
+            var next = new Button(">", () =>
+            {
+                RunPresetAction(() => Navigate(1));
+            });
+
+            previous.SetBounds(122, 16, 30, 30);
+            next.SetBounds(350, 16, 30, 30);
+
+            panel.Add(previous, next);
 
             var saveButton = new Button("Save As", () =>
             {
@@ -207,6 +270,14 @@ namespace Delay.VST3
 
                     RefreshMenu();
 
+                    if (string.Equals(
+                        Path.GetDirectoryName(path),
+                        manager.PresetDirectory,
+                        StringComparison.OrdinalIgnoreCase))
+                    {
+                        currentIndex = entries.IndexOf((name, false));
+                    }
+
                     presetMenu.Text = name;
                 });
             });
@@ -218,8 +289,33 @@ namespace Delay.VST3
             panel.Add(presetMenu, saveButton);
 
             RunPresetAction(RefreshMenu);
+            _scope.SetBounds(16, 252, 568, 100);
+
+            panel.Add(_scope);
 
             return panel;
+        }
+
+        private void ConnectScope()
+        {
+            _scope.Source =
+                _controller.SharedState as AudioRingBuffer;
+        }
+
+        protected override void OnAttached()
+        {
+            base.OnAttached();
+
+            _controller.SharedStateChanged += ConnectScope;
+
+            ConnectScope();
+        }
+
+        protected override void OnRemoved()
+        {
+            _controller.SharedStateChanged -= ConnectScope;
+
+            base.OnRemoved();
         }
 
         protected override void ConfigureHost(UIHost host)
