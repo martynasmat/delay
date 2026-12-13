@@ -14,4 +14,5 @@ public class DelayPreset
     public int ReverbMix { get; set; }
     public bool Sync { get; set; }
     public int Division { get; set; }
+    public int DecayMs { get; set; } = 1500;
 }

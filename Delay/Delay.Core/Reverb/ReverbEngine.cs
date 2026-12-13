@@ -12,6 +12,8 @@ public class ReverbEngine
 
     private readonly AllPassFilter[] _diffusersLeft;
     private readonly AllPassFilter[] _diffusersRight;
+    private readonly int _sampleRate;
+    private int _decayMs;
 
     public ReverbEngine(int sampleRate, int preDelayMs = 20)
     {
@@ -30,6 +32,7 @@ public class ReverbEngine
             return (int)Math.Round(sampleRate * ms / 1000.0);
         }
 
+        _sampleRate = sampleRate;
         _preDelay = new PreDelay(Math.Max(1, Samples(200)));
         _preDelay.DelaySamples = Samples(preDelayMs);
 
@@ -37,7 +40,7 @@ public class ReverbEngine
         {
             return new CombFilter(
                 Math.Max(1, Samples(ms)),
-                0.78f,
+                0f,
                 0.3f
             );
         }
@@ -77,6 +80,33 @@ public class ReverbEngine
             Diffuse(5.4),
             Diffuse(1.9)
         ];
+
+        SetDecay(1500);
+    }
+
+    public void SetDecay(int decayMs)
+    {
+        if (decayMs < 200 || decayMs > 10000)
+        {
+            throw new ArgumentOutOfRangeException(nameof(decayMs));
+        }
+
+        if (_decayMs == decayMs)
+        {
+            return;
+        }
+
+        foreach (CombFilter comb in _left)
+        {
+            comb.SetDecay(_sampleRate, decayMs);
+        }
+
+        foreach (CombFilter comb in _right)
+        {
+            comb.SetDecay(_sampleRate, decayMs);
+        }
+
+        _decayMs = decayMs;
     }
 
     private static float ProcessChannel(

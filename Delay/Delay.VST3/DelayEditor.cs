@@ -56,7 +56,7 @@ namespace Delay.VST3
 
             AddSection("DELAY", 16, 440, MDelayTheme.AccentColor);
 
-            AddSection("REVERB", 468, 116, MDelayTheme.ReverbColor);
+            AddSection("REVERB", 468, 222, MDelayTheme.ReverbColor);
 
             var title = new Label("mDelay");
 
@@ -103,6 +103,12 @@ namespace Delay.VST3
             reverbKnob.Label = "REVERB";
             reverbKnob.ShowValueBubble = true;
             reverbKnob.Formatter = value => $"{_controller.Model.ReverbMix.ToPlain(value):0}%";
+            
+            var decayKnob = new Knob(Parameters[_controller.Model.DecayMs]);
+            decayKnob.Label = "DECAY";
+            decayKnob.ShowValueBubble = true;
+            decayKnob.SetBounds(582, 96, 100, 130);
+            decayKnob.Formatter = value => $"{_controller.Model.DecayMs.ToPlain(value) / 1000.0:0.###} s";
 
             delayKnob.SetBounds(26, 96, 100, 130);
             feedbackKnob.SetBounds(132, 96, 100, 130);
@@ -118,16 +124,18 @@ namespace Delay.VST3
                 feedbackKnob,
                 mixKnob,
                 driveKnob,
-                reverbKnob
+                reverbKnob,
+                decayKnob
             );
             foreach (var knob in new[]
-                {
-                    delayKnob,
-                    feedbackKnob,
-                    mixKnob,
-                    driveKnob,
-                    reverbKnob
-                })
+            {
+                delayKnob,
+                feedbackKnob,
+                mixKnob,
+                driveKnob,
+                reverbKnob,
+                decayKnob
+            })
             {
                 knob.DragSensitivity = 800f;
                 knob.FineFactor = 0.1f;
@@ -142,7 +150,7 @@ namespace Delay.VST3
                 var bypassButton = new ToggleButton("BYPASS");
                 bypassButton.Parameter = Parameters[bypassParameter];
                 bypassButton.ShowLed = true;
-                bypassButton.SetBounds(490, 16, 94, 30);
+                bypassButton.SetBounds(596, 16, 94, 30);
 
                 panel.Add(bypassButton);
             }
@@ -320,7 +328,7 @@ namespace Delay.VST3
             panel.Add(presetMenu, saveButton);
 
             RunPresetAction(RefreshMenu);
-            _scope.SetBounds(16, 252, 568, 100);
+            _scope.SetBounds(16, 252, 674, 100);
 
             panel.Add(_scope);
 

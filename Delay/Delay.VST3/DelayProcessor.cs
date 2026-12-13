@@ -30,6 +30,7 @@ namespace Delay.VST3
             Model.Mix.Value = 50;
             Model.Feedback.Value = 50;
             Model.DelayMs.Value = 350;
+            Model.DecayMs.Value = 1500;
         }
 
         public override Guid ControllerClassId
@@ -129,6 +130,7 @@ namespace Delay.VST3
                 rightInput,
                 leftOutput,
                 rightOutput);
+            _reverb.SetDecay((int)Model.DecayMs.Value);
             float reverbMix = (float)(Model.ReverbMix.Value / 100.0);
 
             for (int i = 0; i < data.SampleCount; i++)

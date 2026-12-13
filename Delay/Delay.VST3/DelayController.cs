@@ -16,6 +16,7 @@ namespace Delay.VST3
             Model.Mix.Value = 50;
             Model.Feedback.Value = 50;
             Model.DelayMs.Value = 350;
+            Model.DecayMs.Value = 1500;
         }
 
         public DelayPreset CapturePreset(string name)
@@ -29,7 +30,8 @@ namespace Delay.VST3
                 Drive = (int)Model.Drive.Value,
                 ReverbMix = (int)Model.ReverbMix.Value,
                 Sync = Model.Sync.Value,
-                Division = Model.Division.SelectedItem
+                Division = Model.Division.SelectedItem,
+                DecayMs = (int)Model.DecayMs.Value,
             };
 
             PresetValidator.Validate(preset);
@@ -57,6 +59,7 @@ namespace Delay.VST3
             parameters[Model.ReverbMix].SetValue(Model.ReverbMix.ToNormalized(preset.ReverbMix));
             parameters[Model.Sync].SetValue(preset.Sync ? 1.0 : 0.0);
             parameters[Model.Division].SetValue(Model.Division.ToNormalized(preset.Division));
+            parameters[Model.DecayMs].SetValue(Model.DecayMs.ToNormalized(preset.DecayMs));
         }
 
         [SupportedOSPlatform("windows10.0.17763")]
@@ -79,6 +82,7 @@ namespace Delay.VST3
             preset.Mix = random.Next(15, 51);
             preset.Drive = random.Next(0, 36);
             preset.ReverbMix = random.Next(0, 41);
+            preset.DecayMs = random.Next(4, 41) * 100;
 
             ApplyPreset(preset, parameters);
         }

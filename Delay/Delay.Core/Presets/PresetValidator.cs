@@ -49,6 +49,11 @@ public static class PresetValidator
         {
             throw new ArgumentOutOfRangeException(nameof(preset.Division));
         }
+
+        if (preset.DecayMs < 200 || preset.DecayMs > 10000)
+        {
+            throw new ArgumentOutOfRangeException(nameof(preset.DecayMs));
+        }
     }
     public static void ValidateName(string name)
     {

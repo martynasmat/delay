@@ -7,7 +7,7 @@ namespace Delay.Core.Reverb;
 public class CombFilter
 {
     private readonly float[] _buffer;
-    private readonly float _feedback;
+    private float _feedback;
     private readonly float _damping;
 
     private int _pos;
@@ -34,6 +34,13 @@ public class CombFilter
 
         _feedback = feedback;
         _damping = damping;
+    }
+
+    internal void SetDecay(int sampleRate, int decayMs)
+    {
+        double loopMs = 1000.0 * _buffer.Length / sampleRate;
+
+        _feedback = (float)Math.Pow(0.001, loopMs / decayMs);
     }
 
     public float ProcessSample(float input)

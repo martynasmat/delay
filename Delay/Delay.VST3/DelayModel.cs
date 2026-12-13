@@ -13,6 +13,8 @@ namespace Delay.VST3
         public AudioRangeParameter ReverbMix { get; }
         public AudioBoolParameter Sync { get; }
         public AudioStringListParameter Division { get; }
+        public AudioRangeParameter DecayMs { get; }
+
 
         public DelayModel() : base("Delay"){
             AddByPassParameter();
@@ -69,6 +71,15 @@ namespace Delay.VST3
                 "Division",
                 ["1/4", "1/8", "1/16", "1/32"],
                 id: 1007
+            ));
+            DecayMs = AddParameter(new AudioRangeParameter(
+                "Reverb Decay",
+                units: "ms",
+                id: 1008,
+                minValue: 200,
+                maxValue: 10000,
+                defaultPlainValue: 1500,
+                stepCount: 9800
             ));
         }
     }
