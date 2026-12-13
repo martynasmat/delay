@@ -6,9 +6,10 @@ namespace Delay.VST3
     [SupportedOSPlatform("windows10.0.17763")]
     public static class MDelayTheme
     {
-        public const int EditorWidth = 480;
-        public const int EditorHeight = 240;
-
+        public const int EditorWidth = 600;
+        public const int EditorHeight = 280;
+        public static readonly Color ReverbColor =
+            Color.FromRgb(0x71D8C0);
         public static readonly Color BackgroundColor =
             Color.FromRgb(0x15171C);
 

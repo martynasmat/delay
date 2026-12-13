@@ -11,7 +11,11 @@ namespace Delay.VST3
     {
         private readonly DelayController _controller;
 
-        public DelayEditor(DelayController controller) : base(controller, new Size(600, 240), SizingMode.Fixed)
+        public DelayEditor(DelayController controller): base(controller, new Size(
+            MDelayTheme.EditorWidth,
+            MDelayTheme.EditorHeight
+            ),
+        SizingMode.Fixed)
         {
             _controller = controller;
         }
@@ -19,6 +23,32 @@ namespace Delay.VST3
         protected override UIElement Build()
         {
             var panel = new Canvas();
+
+            void AddSection(string text, int x, int width, Color color)
+            {
+                var background = new Canvas
+                {
+                    Background = MDelayTheme.PanelColor,
+                    BorderColor = MDelayTheme.BorderColor,
+                    BorderThickness = 1,
+                    CornerRadius = 10
+                };
+
+                background.SetBounds(x, 62, width, 180);
+
+                var heading = new Label(text)
+                {
+                    Foreground = color
+                };
+
+                heading.SetBounds(x + 14, 70, width - 28, 20);
+
+                panel.Add(background, heading);
+            }
+
+            AddSection("DELAY", 16, 440, MDelayTheme.AccentColor);
+
+            AddSection("REVERB", 468, 116, MDelayTheme.ReverbColor);
 
             var title = new Label("mDelay");
 
@@ -42,20 +72,22 @@ namespace Delay.VST3
             var driveKnob = new Knob(Parameters[_controller.Model.Drive]);
             driveKnob.Label = "DRIVE";
             driveKnob.ShowValueBubble = true;
-            driveKnob.SetBounds(360, 60, 100, 130);
             driveKnob.Formatter = value =>
                 $"{_controller.Model.Drive.ToPlain(value):0}%";
 
             var reverbKnob = new Knob(Parameters[_controller.Model.ReverbMix]);
             reverbKnob.Label = "REVERB";
             reverbKnob.ShowValueBubble = true;
-            reverbKnob.SetBounds(480, 60, 100, 130);
             reverbKnob.Formatter = value =>
                 $"{_controller.Model.ReverbMix.ToPlain(value):0}%";
 
-            delayKnob.SetBounds(15, 60, 100, 130);
-            feedbackKnob.SetBounds(130, 60, 100, 130);
-            mixKnob.SetBounds(245, 60, 100, 130);
+            delayKnob.SetBounds(26, 96, 100, 130);
+            feedbackKnob.SetBounds(132, 96, 100, 130);
+            mixKnob.SetBounds(238, 96, 100, 130);
+            driveKnob.SetBounds(344, 96, 100, 130);
+            reverbKnob.SetBounds(476, 96, 100, 130);
+            delayKnob.Label = "TIME";
+            reverbKnob.Label = "MIX";
 
             panel.Add(
                 title,
@@ -85,7 +117,7 @@ namespace Delay.VST3
                 var bypassButton = new ToggleButton("BYPASS");
                 bypassButton.Parameter = Parameters[bypassParameter];
                 bypassButton.ShowLed = true;
-                bypassButton.SetBounds(375, 16, 85, 28);
+                bypassButton.SetBounds(490, 16, 94, 30);
 
                 panel.Add(bypassButton);
             }
@@ -97,8 +129,6 @@ namespace Delay.VST3
                 Text = "Presets",
                 Look = MenuButtonStyle.TextWithChevron
             };
-
-            var status = new Label("");
 
             void RunPresetAction(Action action)
             {
@@ -113,7 +143,7 @@ namespace Delay.VST3
                     or System.Text.Json.JsonException
                     or InvalidDataException)
                 {
-                    status.Text = ex.Message;
+                    
                 }
             }
 
@@ -136,7 +166,6 @@ namespace Delay.VST3
                             _controller.ApplyPreset(preset, Parameters);
 
                             presetMenu.Text = name;
-                            status.Text = $"Loaded {name}";
                         });
                     }));
                 }
@@ -179,16 +208,14 @@ namespace Delay.VST3
                     RefreshMenu();
 
                     presetMenu.Text = name;
-                    status.Text = $"Saved {name}";
                 });
             });
 
             title.SetBounds(20, 16, 100, 28);
-            presetMenu.SetBounds(125, 16, 145, 28);
-            saveButton.SetBounds(280, 16, 85, 28);
-            status.SetBounds(40, 196, 400, 22);
+            presetMenu.SetBounds(158, 16, 186, 30);
+            saveButton.SetBounds(392, 16, 86, 30);
 
-            panel.Add(presetMenu, saveButton, status);
+            panel.Add(presetMenu, saveButton);
 
             RunPresetAction(RefreshMenu);
 
