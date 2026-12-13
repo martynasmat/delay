@@ -37,14 +37,17 @@ public static class PresetValidator
 
         if (preset.Drive < 0 || preset.Drive > 100)
         {
-            throw new ArgumentOutOfRangeException(
-                nameof(preset.Drive));
+            throw new ArgumentOutOfRangeException(nameof(preset.Drive));
         }
 
         if (preset.ReverbMix < 0 || preset.ReverbMix > 100)
         {
-            throw new ArgumentOutOfRangeException(
-                nameof(preset.ReverbMix));
+            throw new ArgumentOutOfRangeException(nameof(preset.ReverbMix));
+        }
+
+        if (preset.Division < 0 || preset.Division > 3)
+        {
+            throw new ArgumentOutOfRangeException(nameof(preset.Division));
         }
     }
     public static void ValidateName(string name)

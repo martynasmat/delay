@@ -12,6 +12,10 @@ namespace Delay.VST3
         private DelayEngine? _engine;
         private ReverbEngine? _reverb;
         uint IAudioProcessor.TailSamples => uint.MaxValue;
+        AudioProcessContextRequirementFlags IAudioProcessor.ProcessContextRequirementFlags =>
+            base.ProcessContextRequirementFlags |
+            AudioProcessContextRequirementFlags.NeedTempo;
+        private double _bpm = 120;
         private readonly AudioRingBuffer _scope = new(131072);
         protected override object CreateSharedState()
         {
@@ -58,6 +62,23 @@ namespace Delay.VST3
             }
         }
 
+        private void UpdateTempo(in AudioProcessData data)
+        {
+            if (!data.HasContext)
+            {
+                return;
+            }
+
+            var context = data.GetContext();
+
+            if ((context.Flags & AudioProcessContextFlags.TempoValid) != 0
+                && double.IsFinite(context.Tempo)
+                && context.Tempo > 0)
+            {
+                _bpm = context.Tempo;
+            }
+        }
+
         protected override void ProcessMain(in AudioProcessData data)
         {
             if (data.SampleCount <= 0 || data.Output.BusCount == 0)
@@ -78,7 +99,27 @@ namespace Delay.VST3
 
             _engine.Mix = (float)(Model.Mix.Value / 100);
             _engine.Feedback = (float)(Model.Feedback.Value / 100);
-            _engine.DelayMs = (int)Math.Round(Model.DelayMs.Value);
+            UpdateTempo(data);
+
+            if (Model.Sync.Value)
+            {
+                double divisor = Model.Division.SelectedItem switch
+                {
+                    0 => 1,
+                    1 => 2,
+                    2 => 4,
+                    3 => 8,
+                    _ => 1
+                };
+
+                double timeMs = 60000.0 / _bpm / divisor;
+
+                _engine.SetSyncedDelay(timeMs);
+            }
+            else
+            {
+                _engine.DelayMs = (int)Math.Round(Model.DelayMs.Value);
+            }
             var leftInput = data.Input[0].GetChannelSpanAsFloat32(ProcessSetupData, data, 0);
             var rightInput = data.Input[0].GetChannelSpanAsFloat32(ProcessSetupData, data, 1);
             var leftOutput = data.Output[0].GetChannelSpanAsFloat32(ProcessSetupData, data, 0);

@@ -27,7 +27,9 @@ namespace Delay.VST3
                 Feedback = (int)Model.Feedback.Value,
                 Mix = (int)Model.Mix.Value,
                 Drive = (int)Model.Drive.Value,
-                ReverbMix = (int)Model.ReverbMix.Value
+                ReverbMix = (int)Model.ReverbMix.Value,
+                Sync = Model.Sync.Value,
+                Division = Model.Division.SelectedItem
             };
 
             PresetValidator.Validate(preset);
@@ -48,20 +50,13 @@ namespace Delay.VST3
         {
             PresetValidator.Validate(preset);
 
-            parameters[Model.DelayMs].SetValue(
-                Model.DelayMs.ToNormalized(preset.DelayMs));
-
-            parameters[Model.Feedback].SetValue(
-                Model.Feedback.ToNormalized(preset.Feedback));
-
-            parameters[Model.Mix].SetValue(
-                Model.Mix.ToNormalized(preset.Mix));
-
-            parameters[Model.Drive].SetValue(
-                Model.Drive.ToNormalized(preset.Drive));
-            
-            parameters[Model.ReverbMix].SetValue(
-                Model.ReverbMix.ToNormalized(preset.ReverbMix));
+            parameters[Model.DelayMs].SetValue(Model.DelayMs.ToNormalized(preset.DelayMs));
+            parameters[Model.Feedback].SetValue(Model.Feedback.ToNormalized(preset.Feedback));
+            parameters[Model.Mix].SetValue(Model.Mix.ToNormalized(preset.Mix));
+            parameters[Model.Drive].SetValue(Model.Drive.ToNormalized(preset.Drive));
+            parameters[Model.ReverbMix].SetValue(Model.ReverbMix.ToNormalized(preset.ReverbMix));
+            parameters[Model.Sync].SetValue(preset.Sync ? 1.0 : 0.0);
+            parameters[Model.Division].SetValue(Model.Division.ToNormalized(preset.Division));
         }
 
     }

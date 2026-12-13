@@ -64,6 +64,23 @@ namespace Delay.VST3
             title.Foreground = MDelayTheme.AccentColor;
 
             var delayKnob = new Knob(Parameters[_controller.Model.DelayMs]);
+            void UpdateTimeKnob()
+            {
+                var model = _controller.Model;
+
+                if (model.Sync.Value)
+                {
+                    delayKnob.Parameter = Parameters[model.Division];
+                    delayKnob.DragSensitivity = 150f;
+                }
+                else
+                {
+                    delayKnob.Parameter = Parameters[model.DelayMs];
+                    delayKnob.DragSensitivity = 800f;
+                }
+            }
+            Parameters[_controller.Model.Sync].Changed += _ => UpdateTimeKnob();
+
             delayKnob.Label = "DELAY";
             delayKnob.ShowValueBubble = true;
 
@@ -80,14 +97,12 @@ namespace Delay.VST3
             var driveKnob = new Knob(Parameters[_controller.Model.Drive]);
             driveKnob.Label = "DRIVE";
             driveKnob.ShowValueBubble = true;
-            driveKnob.Formatter = value =>
-                $"{_controller.Model.Drive.ToPlain(value):0}%";
+            driveKnob.Formatter = value => $"{_controller.Model.Drive.ToPlain(value):0}%";
 
             var reverbKnob = new Knob(Parameters[_controller.Model.ReverbMix]);
             reverbKnob.Label = "REVERB";
             reverbKnob.ShowValueBubble = true;
-            reverbKnob.Formatter = value =>
-                $"{_controller.Model.ReverbMix.ToPlain(value):0}%";
+            reverbKnob.Formatter = value => $"{_controller.Model.ReverbMix.ToPlain(value):0}%";
 
             delayKnob.SetBounds(26, 96, 100, 130);
             feedbackKnob.SetBounds(132, 96, 100, 130);
@@ -118,6 +133,8 @@ namespace Delay.VST3
                 knob.FineFactor = 0.1f;
             }
 
+            UpdateTimeKnob();
+
             var bypassParameter = _controller.Model.ByPassParameter;
 
             if (bypassParameter != null)
@@ -129,6 +146,20 @@ namespace Delay.VST3
 
                 panel.Add(bypassButton);
             }
+
+            var syncButton = new ToggleButton("SYNC");
+
+            syncButton.Parameter =
+                Parameters[_controller.Model.Sync];
+
+            syncButton.ShowLed = true;
+
+            syncButton.ToolTip =
+                "Synchronize delay time with the project tempo.";
+
+            syncButton.SetBounds(350, 68, 90, 24);
+
+            panel.Add(syncButton);
 
             var manager = new PresetManager();
 

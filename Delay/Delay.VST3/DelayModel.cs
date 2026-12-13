@@ -11,6 +11,9 @@ namespace Delay.VST3
         public AudioRangeParameter DelayMs { get; }
         public AudioRangeParameter Drive { get; }
         public AudioRangeParameter ReverbMix { get; }
+        public AudioBoolParameter Sync { get; }
+        public AudioStringListParameter Division { get; }
+
         public DelayModel() : base("Delay"){
             AddByPassParameter();
             Mix = AddParameter(new AudioRangeParameter(
@@ -57,6 +60,15 @@ namespace Delay.VST3
                 maxValue: 100,
                 defaultPlainValue: 0,
                 stepCount: 100
+            ));
+            Sync = AddParameter(new AudioBoolParameter(
+                "Sync",
+                id: 1006
+            ));
+            Division = AddParameter(new AudioStringListParameter(
+                "Division",
+                ["1/4", "1/8", "1/16", "1/32"],
+                id: 1007
             ));
         }
     }

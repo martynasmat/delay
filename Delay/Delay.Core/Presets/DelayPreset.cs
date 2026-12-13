@@ -12,4 +12,6 @@ public class DelayPreset
     public int Mix { get; set; }
     public int Drive { get; set; }
     public int ReverbMix { get; set; }
+    public bool Sync { get; set; }
+    public int Division { get; set; }
 }

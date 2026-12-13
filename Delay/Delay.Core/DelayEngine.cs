@@ -50,6 +50,16 @@
 
         }
 
+        public void SetSyncedDelay(double ms)
+        {
+            double clampedMs = Math.Clamp(ms, 1, MaxDelayMs);
+
+            _delaySamples = Math.Max(
+                1,
+                (int)Math.Round(_sampleRate * clampedMs / 1000.0)
+            );
+        }
+
         public int DelayMs
         {
             get { return _delayMs; }
