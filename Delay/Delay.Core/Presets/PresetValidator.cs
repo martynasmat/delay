@@ -34,6 +34,12 @@ public static class PresetValidator
         {
             throw new ArgumentException($"Invalid mix value: {preset.Mix}");
         }
+
+        if (preset.Drive < 0 || preset.Drive > 100)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(preset.Drive));
+        }
     }
     public static void ValidateName(string name)
     {

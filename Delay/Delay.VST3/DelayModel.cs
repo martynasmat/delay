@@ -9,6 +9,7 @@ namespace Delay.VST3
         public AudioRangeParameter Mix { get; }
         public AudioRangeParameter Feedback { get; }
         public AudioRangeParameter DelayMs { get; }
+        public AudioRangeParameter Drive { get; }
         public DelayModel() : base("Delay"){
             AddByPassParameter();
             Mix = AddParameter(new AudioRangeParameter(
@@ -38,6 +39,15 @@ namespace Delay.VST3
                 defaultPlainValue: 350,
                 stepCount: DelayEngine.MaxDelayMs - 1
                 ));
+            Drive = AddParameter(new AudioRangeParameter(
+                "Drive",
+                units: "%",
+                id: 1004,
+                minValue: 0,
+                maxValue: 100,
+                defaultPlainValue: 0,
+                stepCount: 100
+            ));
         }
     }
 }

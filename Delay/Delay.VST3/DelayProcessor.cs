@@ -61,6 +61,8 @@ namespace Delay.VST3
                 return;
             }
 
+            _engine.Drive = (float)(Model.Drive.Value / 100.0);
+
             _engine.Mix = (float)(Model.Mix.Value / 100);
             _engine.Feedback = (float)(Model.Feedback.Value / 100);
             _engine.DelayMs = (int)Math.Round(Model.DelayMs.Value);

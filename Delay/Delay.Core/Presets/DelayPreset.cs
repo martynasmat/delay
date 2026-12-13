@@ -10,4 +10,5 @@ public class DelayPreset
     public int DelayMs { get; set; }
     public int Feedback { get; set; }
     public int Mix { get; set; }
+    public int Drive { get; set; }
 }

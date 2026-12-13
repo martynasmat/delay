@@ -28,22 +28,38 @@ namespace Delay.VST3
             var delayKnob = new Knob(Parameters[_controller.Model.DelayMs]);
             delayKnob.Label = "DELAY";
             delayKnob.ShowValueBubble = true;
-            delayKnob.SetBounds(40, 60, 100, 130);
 
             var feedbackKnob = new Knob(Parameters[_controller.Model.Feedback]);
             feedbackKnob.Label = "FEEDBACK";
             feedbackKnob.ShowValueBubble = true;
-            feedbackKnob.SetBounds(190, 60, 100, 130);
             feedbackKnob.Formatter = value => $"{_controller.Model.Feedback.ToPlain(value):0}%";
 
             var mixKnob = new Knob(Parameters[_controller.Model.Mix]);
             mixKnob.Label = "MIX";
             mixKnob.ShowValueBubble = true;
-            mixKnob.SetBounds(340, 60, 100, 130);
             mixKnob.Formatter = value => $"{_controller.Model.Mix.ToPlain(value):0}%";
 
-            panel.Add(title, delayKnob, feedbackKnob, mixKnob);
-            foreach (var knob in new[] { delayKnob, feedbackKnob, mixKnob })
+            var driveKnob = new Knob(Parameters[_controller.Model.Drive]);
+
+            driveKnob.Label = "DRIVE";
+            driveKnob.ShowValueBubble = true;
+            driveKnob.SetBounds(360, 60, 100, 130);
+
+            driveKnob.Formatter = value =>
+                $"{_controller.Model.Drive.ToPlain(value):0}%";
+
+            delayKnob.SetBounds(15, 60, 100, 130);
+            feedbackKnob.SetBounds(130, 60, 100, 130);
+            mixKnob.SetBounds(245, 60, 100, 130);
+
+            panel.Add(title, delayKnob, feedbackKnob, mixKnob, driveKnob);
+            foreach (var knob in new[]
+                {
+                    delayKnob,
+                    feedbackKnob,
+                    mixKnob,
+                    driveKnob
+                })
             {
                 knob.DragSensitivity = 800f;
                 knob.FineFactor = 0.1f;

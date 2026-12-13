@@ -11,6 +11,7 @@
         private readonly int _sampleRate;
         private int _delayMs;
         private int _delaySamples;
+        private float _drive;
 
         public DelayEngine(int sampleRate, int delayMs, float mix, float feedback)
         {
@@ -94,6 +95,35 @@
             }
         }
 
+        public float Drive
+        {
+            get { return _drive; }
+
+            set
+            {
+                if (!float.IsFinite(value) || value < 0f || value > 1f)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(value));
+                }
+
+                _drive = value;
+            }
+        }
+
+        private float Distort(float sample)
+        {
+            if (_drive == 0f)
+            {
+                return sample;
+            }
+
+            float gain = 1f + 9f * _drive;
+
+            float clipped = MathF.Tanh(sample * gain);
+
+            return sample + _drive * (clipped - sample);
+        }
+
         public (float Left, float Right) ProcessSample(float inputLeft, float inputRight)
         {
             int readPos = _pos - _delaySamples;
@@ -102,8 +132,14 @@
                 readPos += _leftBuffer.Length;
             }
 
-            float outputLeft = (_leftBuffer[readPos] * _mix) + inputLeft * (1 - _mix);
-            float outputRight = (_rightBuffer[readPos] * _mix) + inputRight * (1 - _mix);
+            float delayedLeft = _leftBuffer[readPos];
+            float delayedRight = _rightBuffer[readPos];
+
+            float distortedLeft = Distort(delayedLeft);
+            float distortedRight = Distort(delayedRight);
+
+            float outputLeft = distortedLeft * _mix + inputLeft * (1 - _mix);
+            float outputRight = distortedRight * _mix + inputRight * (1 - _mix);
 
             _leftBuffer[_pos] = inputLeft + (_leftBuffer[readPos] * _feedback);
             _rightBuffer[_pos] = inputRight + (_rightBuffer[readPos] * _feedback);
