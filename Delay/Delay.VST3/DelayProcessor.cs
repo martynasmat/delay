@@ -1,11 +1,13 @@
 ﻿using Delay.Core;
 using NPlug;
+using Delay.Core.Reverb;
 
 namespace Delay.VST3
 {
     public class DelayProcessor : AudioProcessor<DelayModel>
     {
         private DelayEngine? _engine;
+        private ReverbEngine? _reverb;
 
         public static readonly Guid ClassId =
             new Guid("83b63a9d-d353-496a-b63b-aac72c7da854");
@@ -43,9 +45,12 @@ namespace Delay.VST3
                     (int)Math.Round(Model.DelayMs.Value),
                     (float)(Model.Mix.Value / 100),
                     (float)(Model.Feedback.Value / 100));
+                _reverb = new ReverbEngine(
+                    (int)ProcessSetupData.SampleRate);
             } else
             {
                 _engine = null;
+                _reverb = null;
             }
         }
 
@@ -56,7 +61,11 @@ namespace Delay.VST3
                 return;
             }
 
-            if (_engine is null || data.Input.BusCount == 0 || data.Input[0].ChannelCount != 2 || data.Output[0].ChannelCount != 2)
+            if (_engine is null ||
+                _reverb is null ||
+                data.Input.BusCount == 0 ||
+                data.Input[0].ChannelCount != 2 ||
+                data.Output[0].ChannelCount != 2)
             {
                 return;
             }
@@ -75,6 +84,20 @@ namespace Delay.VST3
                 rightInput,
                 leftOutput,
                 rightOutput);
+            float reverbMix = (float)(Model.ReverbMix.Value / 100.0);
+
+            for (int i = 0; i < data.SampleCount; i++)
+            {
+                var wet = _reverb.ProcessSample(
+                    leftOutput[i],
+                    rightOutput[i]);
+
+                leftOutput[i] = leftOutput[i] * (1f - reverbMix)
+                              + wet.Left * reverbMix;
+
+                rightOutput[i] = rightOutput[i] * (1f - reverbMix)
+                               + wet.Right * reverbMix;
+            }
 
             return;
         }

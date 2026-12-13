@@ -40,6 +40,12 @@ public static class PresetValidator
             throw new ArgumentOutOfRangeException(
                 nameof(preset.Drive));
         }
+
+        if (preset.ReverbMix < 0 || preset.ReverbMix > 100)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(preset.ReverbMix));
+        }
     }
     public static void ValidateName(string name)
     {

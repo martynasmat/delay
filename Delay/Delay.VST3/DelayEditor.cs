@@ -11,7 +11,7 @@ namespace Delay.VST3
     {
         private readonly DelayController _controller;
 
-        public DelayEditor(DelayController controller) : base(controller, new Size(480, 240), SizingMode.Fixed)
+        public DelayEditor(DelayController controller) : base(controller, new Size(600, 240), SizingMode.Fixed)
         {
             _controller = controller;
         }
@@ -40,25 +40,38 @@ namespace Delay.VST3
             mixKnob.Formatter = value => $"{_controller.Model.Mix.ToPlain(value):0}%";
 
             var driveKnob = new Knob(Parameters[_controller.Model.Drive]);
-
             driveKnob.Label = "DRIVE";
             driveKnob.ShowValueBubble = true;
             driveKnob.SetBounds(360, 60, 100, 130);
-
             driveKnob.Formatter = value =>
                 $"{_controller.Model.Drive.ToPlain(value):0}%";
+
+            var reverbKnob = new Knob(Parameters[_controller.Model.ReverbMix]);
+            reverbKnob.Label = "REVERB";
+            reverbKnob.ShowValueBubble = true;
+            reverbKnob.SetBounds(480, 60, 100, 130);
+            reverbKnob.Formatter = value =>
+                $"{_controller.Model.ReverbMix.ToPlain(value):0}%";
 
             delayKnob.SetBounds(15, 60, 100, 130);
             feedbackKnob.SetBounds(130, 60, 100, 130);
             mixKnob.SetBounds(245, 60, 100, 130);
 
-            panel.Add(title, delayKnob, feedbackKnob, mixKnob, driveKnob);
+            panel.Add(
+                title,
+                delayKnob,
+                feedbackKnob,
+                mixKnob,
+                driveKnob,
+                reverbKnob
+            );
             foreach (var knob in new[]
                 {
                     delayKnob,
                     feedbackKnob,
                     mixKnob,
-                    driveKnob
+                    driveKnob,
+                    reverbKnob
                 })
             {
                 knob.DragSensitivity = 800f;

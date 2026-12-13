@@ -26,7 +26,8 @@ namespace Delay.VST3
                 DelayMs = (int)Model.DelayMs.Value,
                 Feedback = (int)Model.Feedback.Value,
                 Mix = (int)Model.Mix.Value,
-                Drive = (int)Model.Drive.Value
+                Drive = (int)Model.Drive.Value,
+                ReverbMix = (int)Model.ReverbMix.Value
             };
 
             PresetValidator.Validate(preset);
@@ -58,6 +59,9 @@ namespace Delay.VST3
 
             parameters[Model.Drive].SetValue(
                 Model.Drive.ToNormalized(preset.Drive));
+            
+            parameters[Model.ReverbMix].SetValue(
+                Model.ReverbMix.ToNormalized(preset.ReverbMix));
         }
 
     }
