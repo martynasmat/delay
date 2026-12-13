@@ -59,5 +59,29 @@ namespace Delay.VST3
             parameters[Model.Division].SetValue(Model.Division.ToNormalized(preset.Division));
         }
 
+        [SupportedOSPlatform("windows10.0.17763")]
+        public void Randomize(NPlugParameterSet parameters)
+        {
+            var preset = CapturePreset("Randomized");
+
+            var random = Random.Shared;
+
+            if (preset.Sync)
+            {
+                preset.Division = random.Next(4);
+            }
+            else
+            {
+                preset.DelayMs = random.Next(60, 751);
+            }
+
+            preset.Feedback = random.Next(10, 66);
+            preset.Mix = random.Next(15, 51);
+            preset.Drive = random.Next(0, 36);
+            preset.ReverbMix = random.Next(0, 41);
+
+            ApplyPreset(preset, parameters);
+        }
+
     }
 }

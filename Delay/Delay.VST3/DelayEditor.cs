@@ -324,6 +324,19 @@ namespace Delay.VST3
 
             panel.Add(_scope);
 
+            var randomButton = new Button("Randomize", () =>
+            {
+                _controller.Randomize(Parameters);
+
+                currentIndex = -1;
+
+                presetMenu.Text = "Randomized";
+            });
+
+            randomButton.SetBounds(16, 362, 112, 28);
+
+            panel.Add(randomButton);
+
             return panel;
         }
 
