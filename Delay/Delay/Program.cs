@@ -84,3 +84,16 @@ for (int i = 0; i < 10; i++)
 
     Console.WriteLine($"{i}: {output}");
 }
+
+var allPass = new AllPassFilter(3, 0.5f);
+
+Console.WriteLine("All-pass filter test:");
+
+for (int i = 0; i < 10; i++)
+{
+    float input = i == 0 ? 1f : 0f;
+
+    float output = allPass.ProcessSample(input);
+
+    Console.WriteLine($"{i}: {output}");
+}
