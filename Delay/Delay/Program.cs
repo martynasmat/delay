@@ -1,5 +1,6 @@
 ﻿using Delay.Core;
 using Delay.Core.Presets;
+using Delay.Core.Reverb;
 
 var engine = new DelayEngine(1000, 3, 0.5f, 0.5f);
 
@@ -69,4 +70,17 @@ foreach (string name in manager.GetFactoryPresetNames())
     Console.WriteLine($"Feedback: {factoryPreset.Feedback}%");
     Console.WriteLine($"Mix: {factoryPreset.Mix}%");
     Console.WriteLine();
+}
+
+var comb = new CombFilter(3, 0.5f, 0f);
+
+Console.WriteLine("Comb filter test:");
+
+for (int i = 0; i < 10; i++)
+{
+    float input = i == 0 ? 1f : 0f;
+
+    float output = comb.ProcessSample(input);
+
+    Console.WriteLine($"{i}: {output}");
 }
